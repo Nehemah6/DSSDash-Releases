@@ -1,0 +1,4 @@
+# Programme kommen nur als Release-Dateien, nicht ins Repo
+DSSDash-*
+!DSSDash-Daten/.keep
+DSSDash-Daten/

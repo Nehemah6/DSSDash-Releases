@@ -4,22 +4,28 @@ DSSDash is a digital instrument cluster for excavators and similar machines: eng
 
 This repository only contains **ready-to-run test builds**. The source code is not public.
 
-**Current version: 0.1build4** – download from [Releases](../../releases/latest):
+**Current version: 0.1build5** – download from [Releases](../../releases/latest):
 
 | File | For |
 |---|---|
-| `DSSDash-0.1build4-windows.exe` | Windows 10/11, 64-bit |
-| `DSSDash-0.1build4-linux-x86_64` | Linux, 64-bit (x86_64) |
+| `DSSDash-0.1build5-windows.exe` | Windows 10/11, 64-bit |
+| `DSSDash-0.1build5-linux-x86_64` | Linux, 64-bit (x86_64) |
 
 No installation, no administrator rights and no internet connection are needed. In these test builds the CAN bus is replaced by a **built-in simulator** that plays back a typical excavator work cycle (idle, load, warm-up, slowly falling tank), so you can try everything without a machine.
 
-![Dashboard with 3D excavator](screenshots/dashboard.png)
+![Dashboard (800 × 480, 7-inch display)](screenshots/dashboard.png)
+
+## What's new in 0.1build5
+
+- Example dashboards redesigned for 7-inch displays (800 × 480); detail pages open by tapping the instruments.
+- New default glow colour: DSS light blue. DSS logo in the editor, light/dark switch.
+- Round gauge: long labels no longer cover the scale numbers.
 
 ## What happens when you start it
 
 ### Windows
 
-1. Double-click `DSSDash-0.1build4-windows.exe`.
+1. Double-click `DSSDash-0.1build5-windows.exe`.
 2. The file is not digitally signed yet, so Windows SmartScreen may show *“Windows protected your PC”*. Click **More info → Run anyway**. This only happens on the first start.
 3. A **black console window** opens. It shows status messages (for example where the data folder is). Leave it open: it is the program itself.
 4. On first start a folder **`DSSDash-Daten`** (“DSSDash data”) is created **next to the .exe**, containing the example dashboards, widgets, signal definitions and 3D models. If that folder cannot be written (e.g. the .exe is in `C:\Program Files`), `%LOCALAPPDATA%\DSSDash` is used instead.
@@ -32,8 +38,8 @@ If DSSDash is already running, starting it again just opens the editor in the br
 ### Linux
 
 ```bash
-chmod +x DSSDash-0.1build4-linux-x86_64
-./DSSDash-0.1build4-linux-x86_64
+chmod +x DSSDash-0.1build5-linux-x86_64
+./DSSDash-0.1build5-linux-x86_64
 ```
 
 Start it from a terminal (double-clicking does not show a window). Everything else is the same as on Windows; the data folder is `DSSDash-Daten` next to the file (fallback `~/.local/share/dssdash`). Stop it with **⏻ Quit**, by closing the editor tab, or with Ctrl+C.
@@ -48,10 +54,11 @@ Delete the program file and the `DSSDash-Daten` folder. Nothing else is installe
 
 Open **▶ Show dashboard** in the editor, or `http://localhost:8765/` in the browser. On the real device this page runs full-screen in a kiosk browser.
 
-- Round gauges, bar graphs (vertical and horizontal), digital values, trend curves, operating-hours counter, warning lamps with 21 standard symbols (engine check, oil pressure, coolant, battery, glow plug, DPF, AdBlue/DEF, hydraulics, seat belt …), and a 3D view of the machine.
+- Round gauges, bar graphs (vertical and horizontal), digital values, trend curves, operating-hours counter, warning lamps with 21 standard symbols (engine check, oil pressure, coolant, battery, glow plug, DPF, AdBlue/DEF, hydraulics, seat belt …), and an optional 3D view of the machine.
+- The example dashboards are designed for a **7-inch display with 800 × 480 pixels** (the size of the planned target device); new dashboards start with this size too.
 - Every instrument shows its state: normal, **warning** (amber), **alarm** (red, flashing) and **no data / stale** (dimmed) when a sensor fails or stops sending.
-- Touch support: buttons open detail pages (e.g. *Engine*, *Hydraulics*) and lead back to the overview.
-- Two visual styles: **Neon** (default, glowing, for dark cabs) and **Industrial** (graphite, white scales, high contrast for sunlight).
+- Touch support: tap an instrument to open its detail page (e.g. engine speed → *Engine*, hydraulic oil → *Hydraulics*); a back button returns to the overview.
+- Two visual styles: **Neon** (default, glowing in DSS light blue, for dark cabs) and **Industrial** (graphite, white scales, high contrast for sunlight).
 - Languages: German, Korean, English (metric units).
 
 ![Industrial style example](screenshots/industrial.png)
@@ -60,7 +67,7 @@ Open **▶ Show dashboard** in the editor, or `http://localhost:8765/` in the br
 
 ![Editor](screenshots/editor.png)
 
-- **Top bar:** choose a dashboard (layout), save, **Show dashboard**, **Send to device** (makes the layout the one the device shows), language menu, **Quit**.
+- **Top bar:** choose a dashboard (layout), save, **Show dashboard**, **Send to device** (makes the layout the one the device shows), light/dark switch (☀/☾), language menu, **Quit**.
 - **Left:** *Add* opens the widget library (filter by type and style); delete, duplicate, bring forward/backward; manage pages.
 - **Centre:** the canvas with live values from the simulator. Drag to move, corners to resize, snap grid, zoom, alignment guides. **▶ Test** lets you click through touch buttons as on the device.
 - **Right – Properties**, in three tabs:
@@ -81,7 +88,7 @@ Open **▶ Show dashboard** in the editor, or `http://localhost:8765/` in the br
 ## What to test
 
 - Does the program start, and does the editor open in the browser?
-- Do the example dashboards look right (*Demo Bagger Touch*, *Beispiel Industrie*, *Demo klassisch*)? Is the 3D excavator visible?
+- Do the example dashboards look right (*Demo Bagger Touch*, *Beispiel Industrie*, *Demo klassisch*)? In *Demo Bagger Touch*, does tapping the instruments open the detail pages?
 - Add, move and resize widgets, change colours and fonts, save as a new layout, *Send to device*, then *Show dashboard*.
 - Switch the language to Korean: are the texts understandable and correct? Please report any wrong or awkward Korean wording.
 - Does DSSDash stop when the editor tab is closed or **Quit** is clicked?
@@ -93,7 +100,7 @@ Please report problems with a short description, a screenshot, and the text from
 - The `.exe` is not signed (SmartScreen warning on first start).
 - No real CAN hardware connected in these builds: all values are simulated.
 - Page names in the example layouts are German only.
-- The 3D view needs WebGL in the browser; on very weak hardware it may be slow.
+- The 3D view (optional widget) needs WebGL in the browser; on very weak hardware it may be slow.
 
 ---
 
