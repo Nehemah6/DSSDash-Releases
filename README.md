@@ -1,100 +1,233 @@
-# DSSDash – test builds
+# DSSDash – test version
 
-DSSDash is a digital instrument cluster for excavators and similar machines: engine speed, fuel level, temperatures, pressures, warning lamps, fault codes and more. The values come from the machine's CAN bus (SAE J1939). Dashboards are designed in a browser-based editor on a PC.
+DSSDash is a digital dashboard for excavators and similar machines: engine speed, fuel level, temperatures, pressures, warning lamps and more. With the program on this page you can **design such dashboards on your PC and try them out** – no machine needed, the values are simulated.
 
-This repository only contains **ready-to-run test builds** of the editor with preview. The source code is not public.
+![Example dashboard](screenshots/dashboard.png)
 
-## Download
+## 1. Download
 
-| System | Direct download (always the latest version) |
+Click the link for your computer. The download starts immediately and is always the newest version.
+
+| Your computer | Download |
 |---|---|
-| Windows 10/11, 64-bit | **[DSSDash-windows.exe](../../releases/latest/download/DSSDash-windows.exe)** |
-| Linux, 64-bit (x86_64) | **[DSSDash-linux-x86_64](../../releases/latest/download/DSSDash-linux-x86_64)** |
+| **Windows** 10 or 11 | **[⬇ Download DSSDash for Windows](https://github.com/Nehemah6/DSSDash-Releases/releases/latest/download/DSSDash-windows.exe)** |
+| **Linux** (64-bit) | **[⬇ Download DSSDash for Linux](https://github.com/Nehemah6/DSSDash-Releases/releases/latest/download/DSSDash-linux-x86_64)** |
 
-Version number and older builds: [Releases](../../releases). The running program shows its version at the top left of the editor.
+It is a single file of about 15–20 MB. Nothing is installed, you do not need administrator rights, and it works without internet.
 
-No installation, no administrator rights and no internet connection are needed. The CAN bus is replaced by a **built-in simulator** that plays back a typical excavator work cycle (idle, load, warm-up, slowly falling tank), so everything can be tried without a machine.
-
-![Template "Neon Showcase" (1280 × 768)](screenshots/dashboard.png)
-
-## Starting it
+## 2. Start
 
 ### Windows
 
-1. Double-click `DSSDash-windows.exe`.
-2. The file is not digitally signed yet, so Windows SmartScreen may show *“Windows protected your PC”*. Click **More info → Run anyway**. This only happens on the first start.
-3. A **console window** opens with status messages. Leave it open: it is the program itself.
-4. Your default browser opens the **editor** at `http://localhost:8765/config/`.
+1. Open your **Downloads** folder and double-click **`DSSDash-windows.exe`**.
+2. The first time, Windows shows a blue box: *“Windows protected your PC”*. This is normal for new programs. Click **More info**, then **Run anyway**.
+3. A black window with text appears. **Leave it open** – this is the program.
+4. After a few seconds your internet browser opens with DSSDash. That's it.
+
+> Tip: your browser may ask whether to keep the downloaded file. Choose **Keep**.
 
 ### Linux
+
+Open a terminal in the folder with the downloaded file and type:
 
 ```bash
 chmod +x DSSDash-linux-x86_64
 ./DSSDash-linux-x86_64
 ```
 
-Start it from a terminal (double-clicking does not show a window). Everything else is the same as on Windows.
+Your browser opens with DSSDash. (Double-clicking the file does not work yet.)
 
-### Good to know (both systems)
+## 3. Use
 
-- **Your data:** on first start a folder `DSSDash-Daten` (“DSSDash data”) is created next to the program, with the templates, widgets and signal definitions. Your own dashboards are saved there and survive updates: just replace the program file. If the folder cannot be written, `%LOCALAPPDATA%\DSSDash` (Windows) or `~/.local/share/dssdash` (Linux) is used.
-- **Network:** the program only listens on this computer (`localhost`). It is not reachable from the network, so no firewall question appears.
-- **Stopping:** click **⏻** at the top right of the editor, close the editor tab (the program stops about 8 seconds later), close the console window, or press Ctrl+C. Unsaved changes are kept as a draft and offered again on the next start.
-- **Starting twice** just opens the editor again.
-- **Removing:** delete the program file and the `DSSDash-Daten` folder. Nothing else is installed.
+DSSDash opens in your browser, but everything runs on your own computer.
 
-## What it does
+![The editor](screenshots/editor.png)
 
-### The editor
+- **Middle:** the dashboard you are working on, with moving example values. Click an instrument to select it, drag it to move it, drag a corner to change its size.
+- **Left:** add instruments with **+ By signal** (choose what to show, e.g. engine speed) or **+ By widget** (choose from a picture list). Below that are the pages of the dashboard.
+- **Right:** settings of the selected instrument: what it shows, limits for warning and alarm, colours, text.
+- **Top:** choose another example under the name of the dashboard, **save**, switch the **language** (English, Deutsch, 한국어), and **▶ Show dashboard** to see the result full-screen as on the machine.
+- **▶ Test** (above the dashboard) lets you click the buttons of the dashboard to change pages.
 
-![Editor](screenshots/editor.png)
+The three examples (🔒) cannot be overwritten. If you change one, it is saved as your own copy.
 
-- **Top bar:** choose a dashboard (layout), save, **▶ Show dashboard** (opens the full-screen preview in a new tab), export for the device, light/dark switch, language, quit.
-- **Left:** **+ By signal** (pick a measured value, choose how to display it, see a live preview) or **+ By widget** (library); duplicate, order, delete; pages.
-- **Centre:** the canvas with live values from the simulator. Drag to move, corners to resize, snap grid, zoom. **▶ Test** lets you click through touch buttons as on the device.
-- **Right – Properties**, in three tabs: *Signal* (value, range, warning and alarm limits, decimals, unit), *Appearance* (label, colours, font, symbol), *Position*. At the top, **display type** (round gauge, ring, bar, number, list, trend, lamp, …) and **style** switch a widget while keeping its signal and limits.
-- **Design for all widgets:** with nothing selected, set style, glow colour, text colour, panel colour, border and font for the whole dashboard.
-- **Right – Simulation:** set any signal by hand to try out warning, alarm and “no data” states.
-- The templates (🔒) are write-protected; changes are saved as a copy under a new name.
-- Undo/redo (Ctrl+Z / Ctrl+Y), save (Ctrl+S).
+### Closing
 
-### The dashboards
+Click **⏻** at the top right, or simply close the browser tab – the program then stops by itself after a few seconds. Anything you have not saved is kept and offered again next time.
 
-| 7-inch landscape, 800 × 480 | Portrait, 768 × 1280 |
+## Pictures
+
+### Three styles
+
+Every instrument exists in three styles. You can switch a single instrument or the whole dashboard with one click (**Neon / Industrial / Classic** on the right).
+
+| Neon (for dark cabs) | Industrial (high contrast for sunlight) | Classic (analogue look) |
+|---|---|---|
+| ![Neon](screenshots/dashboard.png) | ![Industrial](screenshots/style-industrial.png) | ![Classic](screenshots/style-classic.png) |
+| ![Neon](screenshots/page-bars.png) | ![Industrial](screenshots/style-industrial-bars.png) | ![Classic](screenshots/style-classic-bars.png) |
+| ![Neon](screenshots/page-numbers.png) | ![Industrial](screenshots/style-industrial-numbers.png) | ![Classic](screenshots/style-classic-numbers.png) |
+
+### Example “Neon Showcase” – all instruments, page by page
+
+| Round gauges | Bars and levels |
 |---|---|
-| ![Sport-look template](screenshots/sport.png) | <img src="screenshots/portrait.png" alt="Portrait template" width="300"> |
+| ![Round gauges](screenshots/dashboard.png) | ![Bars](screenshots/page-bars.png) |
+| **Numbers, lists, trend** | **Lamps and warnings** |
+| ![Numbers](screenshots/page-numbers.png) | ![Warnings](screenshots/page-warnings.png) |
+| **Buttons and camera** | |
+| ![Controls](screenshots/page-controls.png) | |
 
-- Round gauges, rings, bars, bar groups, target-range bars, numbers with min/max, lists, trend curves, counters, fuel level with remaining time, service reminder, tilt, fault list (J1939 DM1), warning banners, and warning lamps with 21 standard symbols.
-- Every instrument shows its state: normal, **warning** (amber), **alarm** (red, pulsing) and **no data** (dimmed) when a sensor fails or stops sending.
-- Touch: buttons and navigation bars open detail pages; devices with keys on the bezel use soft keys instead.
-- Device profiles set the screen size (7-inch 800 × 480 up to 16-inch 1920 × 720, landscape and portrait).
-- Three styles, switchable per widget or for the whole dashboard: **Neon** (default, glowing DSS light blue, for dark cabs), **Industrial** (graphite, bold, high contrast for sunlight) and **Classic** (analogue look).
-- Languages: German, Korean, English (metric units).
-- Camera widget: a placeholder in the editor; the picture is shown on the device only.
+### Example “Sport” – small 7-inch screen
 
-### Behind the scenes
+| Main page | Detail page |
+|---|---|
+| ![Sport main page](screenshots/sport.png) | ![Sport detail page](screenshots/sport-details.png) |
+| **Industrial style** | **Classic style** |
+| ![Sport industrial](screenshots/sport-industrial.png) | ![Sport classic](screenshots/sport-classic.png) |
 
-- The CAN bus is **only read**; nothing is ever sent to the machine.
-- Which CAN message contains which value is defined in a signal catalogue (`DSSDash-Daten/signals/*.yaml`), following J1939. Sensors connected through a CAN I/O module (current, voltage, resistance, Pt100/Pt1000, switch, pulse) can be added in the editor.
-- The display in the vehicle runs a separate, lightweight program that reads the same dashboard files (**Export for device** in the layout menu). It is not part of these test builds.
+### Example “Portrait” – upright touch screen
 
-## What to test
+| Overview | Engine | Hydraulics | Industrial style |
+|---|---|---|---|
+| ![Overview](screenshots/portrait.png) | ![Engine](screenshots/portrait-engine.png) | ![Hydraulics](screenshots/portrait-hydraulics.png) | ![Industrial](screenshots/portrait-industrial.png) |
 
-- Does the program start, and does the editor open in the browser?
-- Do the three templates look right? Do the buttons open the pages in **▶ Test** and in **▶ Show dashboard**?
-- Add widgets by signal, change display type and style, change colours and fonts, save as a new layout.
-- Switch the language to Korean: are the texts understandable and correct? Please report any wrong or awkward wording.
-- Does DSSDash stop when the editor tab is closed or **⏻** is clicked?
+## Connecting your own sensors
 
-Please report problems with a short description, a screenshot, and the text from the console window if there is an error.
+Many values (engine speed, coolant temperature, fuel rate, fault codes …) come straight from the engine and are already built in. Your **own sensors and switches** – a pressure sensor, a Pt100 temperature probe, a filter switch – are connected through a small **CAN input module** (I/O module). The module measures the sensor and puts the value on the machine's CAN bus. DSSDash only reads the bus; it never sends anything.
 
-## Known limitations
+```mermaid
+flowchart LR
+    subgraph S["Sensors and switches"]
+        P["Pressure sensor<br/>4–20 mA / 0.5–4.5 V"]
+        T["Temperature probe<br/>Pt100 / Pt1000"]
+        F["Fuel sender, NTC<br/>resistance"]
+        W["Switch<br/>on / off"]
+        Q["Speed or flow sensor<br/>pulses, PWM"]
+    end
+    M["CAN input module<br/>(I/O module)"]
+    E["Engine and other<br/>control units"]
+    B(["CAN bus · J1939"])
+    D["DSSDash<br/>reads only"]
+    C[/"Signal list<br/>what is where,<br/>how to convert"/]
+    I["Instrument on<br/>the dashboard"]
+    P --> M
+    T --> M
+    F --> M
+    W --> M
+    Q --> M
+    M --> B
+    E --> B
+    B --> D
+    C -.-> D
+    D --> I
+```
 
-- The `.exe` is not signed (SmartScreen warning on first start); there is no installer yet.
-- Linux: no window on double-click, start from a terminal.
-- No real CAN hardware in these builds: all values are simulated.
-- English and Korean texts have not been proofread yet.
+**What happens to a Pt100 value, step by step**
+
+| Step | Example |
+|---|---|
+| 1. The probe changes its resistance with temperature | 80 °C → 130.9 Ω |
+| 2. The input module measures it and sends a number on the CAN bus | `13090` (0.01 Ω per step) |
+| 3. DSSDash converts the number back to ohms | 13090 × 0.01 = 130.9 Ω |
+| 4. DSSDash converts ohms to °C with the built-in Pt100 curve (IEC 60751) | 130.9 Ω → 80 °C |
+| 5. The instrument shows it, with your warning and alarm limits | **80 °C** |
+
+If the cable breaks or is shorted, the value is far outside the curve and the instrument shows a **sensor fault** instead of a wrong temperature. The same applies to 4–20 mA sensors (below 3.6 mA = cable break).
+
+### In the editor (no file editing needed)
+
+1. Click **+ By widget**, then **By input**.
+2. Choose the kind of input:
+
+   | Group | Kinds | Typical use |
+   |---|---|---|
+   | Analogue | Current 4–20 mA · Voltage 0–10 V / 0.5–4.5 V · Resistance · **Pt100** · **Pt1000** | pressure, level, temperature, fuel sender |
+   | Digital | Switch | oil pressure, filter, seat or brake switch → warning lamp |
+   | Pulse | Frequency / speed · PWM · Pulse counter | speed pick-up, flow meter |
+
+3. Fill in where the module sends the value. These four numbers are in the **data sheet of the input module**: message number (PGN), address of the module, start byte and length – plus the step size (e.g. 0.01 Ω).
+4. For current and voltage: enter what the sensor measures, e.g. *4 mA = 0 bar, 20 mA = 400 bar*. For Pt100 and Pt1000 nothing more is needed.
+5. Choose instrument and style – done. The new signal can be used like any built-in one, and changed later with **Edit input**.
+
+In this test version there is no real module, so a new input shows “no data”. Use the **Simulation** tab on the right to set its value by hand and see the instrument react.
+
+<details>
+<summary>For technical readers: the same input as text</summary>
+
+Inputs created in the editor are stored in `DSSDash-Daten/signals/custom.yaml` and can also be edited by hand:
+
+```yaml
+signals:
+  # Pt100: hydraulic oil in the tank, module sends 0.01 Ω per bit
+  - id: hydraulic.tank_temp
+    name: Hydrauliköl Tank
+    name@en: Hydraulic tank oil
+    name@ko: 유압유 탱크
+    unit: °C
+    pgn: 65292          # message of the I/O module (Proprietary B)
+    source: 0x80        # address of the I/O module
+    byte: 1             # start byte, counted from 1 as in the data sheet
+    length: 16          # bits
+    scale: 0.01         # raw value → ohms
+    range: [0, 120]     # range shown on the instrument
+    timeout_ms: 1000    # no message for this long → "no data"
+    input:
+      type: analog.pt100      # or analog.pt1000
+
+  # 4–20 mA pressure sensor, 0–400 bar
+  - id: hydraulic.pump_pressure
+    name: Pumpendruck
+    name@en: Pump pressure
+    name@ko: 펌프 압력
+    unit: bar
+    pgn: 65290
+    source: 0x80
+    byte: 1
+    length: 16
+    scale: 0.001        # µA → mA
+    timeout_ms: 500
+    input:
+      type: analog.current
+      to: [0, 400]      # 4 mA = 0 bar, 20 mA = 400 bar
+```
+
+Other types: `analog.voltage`, `analog.resistance` (with `curve: [[ohms, value], …]`), `digital.switch`, `pulse.frequency`, `pulse.pwm`, `pulse.count`. Thermocouples are usually converted to °C by the module itself and are then added like a normal value, without `input`.
+
+</details>
+
+## What to try
+
+- Does the program start, and does the browser open?
+- Look at the three examples. Do the buttons change the pages in **▶ Test** and in **▶ Show dashboard**?
+- Add an instrument, move it, change its colour, switch its style, save under a new name.
+- Create an input (e.g. a Pt100) under **+ By widget → By input** and move its value in the **Simulation** tab.
+- Switch the language to Korean: are the texts understandable and correct?
+
+If something goes wrong, please send a short description and a screenshot – and, if there is an error, the text from the black window.
+
+## Questions and problems
+
+| Problem | What to do |
+|---|---|
+| Windows warns *“Windows protected your PC”* | Click **More info → Run anyway**. The program is not digitally signed yet. |
+| The browser does not open | Open your browser yourself and type `localhost:8765/config/` into the address bar. |
+| I closed the black window | That stops the program. Start it again with a double-click. |
+| Where are my dashboards? | In the folder **`DSSDash-Daten`** next to the program file. |
+| How do I update? | Download the new file and use it instead of the old one. The folder `DSSDash-Daten` with your dashboards stays. |
+| How do I remove it? | Delete the program file and the folder `DSSDash-Daten`. Nothing else was installed. |
+| Is my machine affected? | No. This test version only shows simulated values and is not connected to any machine. |
+
+## For technical readers
+
+- The program starts a small web server that is only reachable from your own computer (`localhost:8765`), so no firewall question appears. If the data folder cannot be created next to the program, `%LOCALAPPDATA%\DSSDash` (Windows) or `~/.local/share/dssdash` (Linux) is used.
+- On a machine the values come from the CAN bus (SAE J1939). The bus is **only read**; nothing is ever sent to the machine. Which message contains which value is defined in `DSSDash-Daten/signals/*.yaml`. Sensors on a CAN I/O module (current, voltage, resistance, Pt100/Pt1000, switch, pulse) can be added in the editor.
+- Instruments: round gauges, rings, bars, bar groups, target-range bars, numbers with min/max, lists, trend curves, counters, fuel level with remaining time, service reminder, tilt, fault list (J1939 DM1), warning banners, and warning lamps with 21 standard symbols. Each shows normal, warning (amber), alarm (red, pulsing) and “no data” (dimmed).
+- Screen sizes from 7 inch (800 × 480) to 16 inch (1920 × 720), landscape and portrait; touch buttons or keys on the edge of the screen.
+- The display in the vehicle runs a separate, lightweight program that reads the same dashboard files (**Export for device** in the layout menu). It is not part of this test version.
+- Version number: shown at the top left of the editor. All versions: [Releases](https://github.com/Nehemah6/DSSDash-Releases/releases).
+
+**Known limitations:** not signed and no installer yet; on Linux start from a terminal; all values are simulated; the camera instrument is only a placeholder on the PC; English and Korean texts have not been proofread yet.
 
 ---
 
-© 2026. Test builds for evaluation only. All rights reserved; redistribution is not permitted.
+© 2026. Test version for evaluation only. All rights reserved; redistribution is not permitted.
