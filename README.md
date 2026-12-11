@@ -95,31 +95,7 @@ Every instrument exists in three styles. You can switch a single instrument or t
 
 Values from the engine (speed, coolant temperature, fuel rate, fault codes …) are already built in. Your **own sensors and switches** are wired to a **CAN input module** (I/O module). The module measures them and transmits the readings cyclically on the machine's CAN bus. DSSDash is a pure listener on the bus: it never transmits.
 
-```mermaid
-flowchart LR
-    P["Pressure transmitter<br/>4–20 mA, 2-wire loop"]
-    V["Pressure sensor<br/>0.5–4.5 V ratiometric, 5 V supply"]
-    T["Pt100 / Pt1000<br/>2-, 3- or 4-wire"]
-    F["Fuel sender / NTC<br/>resistance to ground"]
-    W["Switch<br/>to ground or to +24 V"]
-    Q["Pick-up / flow meter<br/>frequency, PWM, pulses"]
-    M["CAN input module<br/>analogue, digital and pulse inputs"]
-    E["Engine ECU and<br/>other control units"]
-    D["DSSDash display<br/>listen only"]
-    R1(["120 Ω"])
-    R2(["120 Ω"])
-    P -- "AI current" --> M
-    V -- "AI voltage" --> M
-    T -- "AI resistance" --> M
-    F -- "AI resistance" --> M
-    W -- "DI" --> M
-    Q -- "FI / PI" --> M
-    R1 --- BUS
-    M == "CAN_H / CAN_L" ==> BUS{{"CAN bus · SAE J1939<br/>250 or 500 kbit/s"}}
-    E == "CAN_H / CAN_L" ==> BUS
-    BUS == "CAN_H / CAN_L" ==> D
-    BUS --- R2
-```
+![Wiring schema: sensors, CAN input module, CAN bus, DSSDash display](screenshots/schema-inputs.svg)
 
 The bus is a twisted pair (CAN_H, CAN_L) with a 120 Ω terminating resistor at each end; module and display are connected with short stubs. The display must be set to the bit rate of the machine.
 
