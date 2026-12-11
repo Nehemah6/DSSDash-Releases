@@ -93,66 +93,90 @@ Every instrument exists in three styles. You can switch a single instrument or t
 
 ## Connecting your own sensors
 
-Many values (engine speed, coolant temperature, fuel rate, fault codes …) come straight from the engine and are already built in. Your **own sensors and switches** – a pressure sensor, a Pt100 temperature probe, a filter switch – are connected through a small **CAN input module** (I/O module). The module measures the sensor and puts the value on the machine's CAN bus. DSSDash only reads the bus; it never sends anything.
+Values from the engine (speed, coolant temperature, fuel rate, fault codes …) are already built in. Your **own sensors and switches** are wired to a **CAN input module** (I/O module). The module measures them and transmits the readings cyclically on the machine's CAN bus. DSSDash is a pure listener on the bus: it never transmits.
 
 ```mermaid
 flowchart LR
-    subgraph S["Sensors and switches"]
-        P["Pressure sensor<br/>4–20 mA / 0.5–4.5 V"]
-        T["Temperature probe<br/>Pt100 / Pt1000"]
-        F["Fuel sender, NTC<br/>resistance"]
-        W["Switch<br/>on / off"]
-        Q["Speed or flow sensor<br/>pulses, PWM"]
-    end
-    M["CAN input module<br/>(I/O module)"]
-    E["Engine and other<br/>control units"]
-    B(["CAN bus · J1939"])
-    D["DSSDash<br/>reads only"]
-    C[/"Signal list<br/>what is where,<br/>how to convert"/]
-    I["Instrument on<br/>the dashboard"]
-    P --> M
-    T --> M
-    F --> M
-    W --> M
-    Q --> M
-    M --> B
-    E --> B
-    B --> D
-    C -.-> D
-    D --> I
+    P["Pressure transmitter<br/>4–20 mA, 2-wire loop"]
+    V["Pressure sensor<br/>0.5–4.5 V ratiometric, 5 V supply"]
+    T["Pt100 / Pt1000<br/>2-, 3- or 4-wire"]
+    F["Fuel sender / NTC<br/>resistance to ground"]
+    W["Switch<br/>to ground or to +24 V"]
+    Q["Pick-up / flow meter<br/>frequency, PWM, pulses"]
+    M["CAN input module<br/>analogue, digital and pulse inputs"]
+    E["Engine ECU and<br/>other control units"]
+    D["DSSDash display<br/>listen only"]
+    R1(["120 Ω"])
+    R2(["120 Ω"])
+    P -- "AI current" --> M
+    V -- "AI voltage" --> M
+    T -- "AI resistance" --> M
+    F -- "AI resistance" --> M
+    W -- "DI" --> M
+    Q -- "FI / PI" --> M
+    R1 --- BUS
+    M == "CAN_H / CAN_L" ==> BUS{{"CAN bus · SAE J1939<br/>250 or 500 kbit/s"}}
+    E == "CAN_H / CAN_L" ==> BUS
+    BUS == "CAN_H / CAN_L" ==> D
+    BUS --- R2
 ```
 
-**What happens to a Pt100 value, step by step**
+The bus is a twisted pair (CAN_H, CAN_L) with a 120 Ω terminating resistor at each end; module and display are connected with short stubs. The display must be set to the bit rate of the machine.
+
+### Supported inputs
+
+| Input | Signal | Conversion in DSSDash | Fault detection |
+|---|---|---|---|
+| Current | 4–20 mA (also 0–20 mA) | linear, e.g. 4 mA = 0 bar, 20 mA = 400 bar, or your own curve | below 3.6 mA / above 21 mA (NAMUR NE 43) → sensor fault |
+| Voltage | 0.5–4.5 V, 0–5 V, 1–5 V, 0–10 V | linear or your own curve | adjustable limits, e.g. below 0.25 V / above 4.75 V |
+| Resistance | fuel sender 10–180 Ω or 240–33 Ω, NTC | your own curve from the sensor data sheet (points Ω → value) | adjustable limits |
+| **Pt100 / Pt1000** | resistance | built-in curve to IEC 60751, −200 … +850 °C | open circuit and short circuit → sensor fault |
+| Switch | on / off, active high or active low, adjustable threshold | 0 / 1 → warning lamp | – |
+| Frequency | Hz | pulses per revolution → rpm, or linear | – |
+| PWM | duty cycle 0–100 % or 10–90 % | linear or your own curve | – |
+| Pulse counter | pulses | pulses per unit, e.g. per litre | – |
+
+Thermocouples (type K etc.): most modules linearise them themselves and send °C. Such a value is added like any other, without conversion.
+
+### What the input module must be able to do
+
+- Transmit its measured values **cyclically by itself** on the CAN bus, with 29-bit identifiers as used by J1939 (usually a manufacturer-specific message, “Proprietary B”). DSSDash does not poll the module.
+- A documented data layout: which message, which bytes, which resolution (for example Pt100 in steps of 0.01 Ω, current in µA).
+- For Pt100/Pt1000 it is enough if the module sends the **resistance**; DSSDash does the conversion to °C. If the module already sends °C, the value is added like a normal measured value instead.
+
+### The path of a Pt100 reading
 
 | Step | Example |
 |---|---|
-| 1. The probe changes its resistance with temperature | 80 °C → 130.9 Ω |
-| 2. The input module measures it and sends a number on the CAN bus | `13090` (0.01 Ω per step) |
-| 3. DSSDash converts the number back to ohms | 13090 × 0.01 = 130.9 Ω |
-| 4. DSSDash converts ohms to °C with the built-in Pt100 curve (IEC 60751) | 130.9 Ω → 80 °C |
-| 5. The instrument shows it, with your warning and alarm limits | **80 °C** |
+| 1. Probe at 80 °C | 130.90 Ω |
+| 2. Module transmits the resistance, resolution 0.01 Ω | value `13090` in bytes 1–2 of its message |
+| 3. DSSDash applies the resolution | 13090 × 0.01 = 130.90 Ω |
+| 4. DSSDash applies the IEC 60751 curve | 80.0 °C |
+| 5. Instrument shows the value with your warning and alarm limits | **80 °C** |
 
-If the cable breaks or is shorted, the value is far outside the curve and the instrument shows a **sensor fault** instead of a wrong temperature. The same applies to 4–20 mA sensors (below 3.6 mA = cable break).
+With an open or shorted sensor line the resistance is far outside the curve; the instrument then shows a sensor fault instead of a wrong temperature. If the module stops transmitting, the instrument is dimmed (“no data”) after an adjustable time.
 
-### In the editor (no file editing needed)
+### Setting it up in the program
 
-1. Click **+ By widget**, then **By input**.
-2. Choose the kind of input:
+No programming and no editing of files is needed; everything is entered in a form.
 
-   | Group | Kinds | Typical use |
+1. Click **+ By widget**, then **By input**, and choose the kind of input (Analogue: current, voltage, resistance, Pt100, Pt1000 · Digital: switch · Pulse: frequency, PWM, counter).
+2. Under **CAN (I/O module)** enter where the module sends the value. All of it is in the module's data sheet:
+
+   | Field | Meaning | Example |
    |---|---|---|
-   | Analogue | Current 4–20 mA · Voltage 0–10 V / 0.5–4.5 V · Resistance · **Pt100** · **Pt1000** | pressure, level, temperature, fuel sender |
-   | Digital | Switch | oil pressure, filter, seat or brake switch → warning lamp |
-   | Pulse | Frequency / speed · PWM · Pulse counter | speed pick-up, flow meter |
+   | PGN | number of the message the module transmits | 65292 |
+   | Source address | address of the module on the bus | 0x80 |
+   | Start byte, Length (bits) | position of the value inside the message | byte 1, 16 bit |
+   | Factor (under *Bit, factor, offset, timeout*) | resolution: raw value × factor = ohms, mA or V | 0.01 |
 
-3. Fill in where the module sends the value. These four numbers are in the **data sheet of the input module**: message number (PGN), address of the module, start byte and length – plus the step size (e.g. 0.01 Ω).
-4. For current and voltage: enter what the sensor measures, e.g. *4 mA = 0 bar, 20 mA = 400 bar*. For Pt100 and Pt1000 nothing more is needed.
-5. Choose instrument and style – done. The new signal can be used like any built-in one, and changed later with **Edit input**.
+3. Enter the conversion: for current and voltage the measuring range and what it stands for (*4 mA = 0 bar, 20 mA = 400 bar*), for resistance the curve from the data sheet. For Pt100 and Pt1000 only the scale of the instrument (*Scale from / to*).
+4. Choose the instrument and its style. The new value can now be used like a built-in one and changed later with **Edit input**.
 
-In this test version there is no real module, so a new input shows “no data”. Use the **Simulation** tab on the right to set its value by hand and see the instrument react.
+This test version has no connection to a real bus, so a new input first shows “no data”. In the **Simulation** tab on the right you can set its value by hand and watch the instrument, including warning, alarm and sensor fault.
 
 <details>
-<summary>For technical readers: the same input as text</summary>
+<summary>For programmers: the same input as a text file</summary>
 
 Inputs created in the editor are stored in `DSSDash-Daten/signals/custom.yaml` and can also be edited by hand:
 
@@ -217,7 +241,7 @@ If something goes wrong, please send a short description and a screenshot – an
 | How do I remove it? | Delete the program file and the folder `DSSDash-Daten`. Nothing else was installed. |
 | Is my machine affected? | No. This test version only shows simulated values and is not connected to any machine. |
 
-## For technical readers
+## For IT staff and programmers
 
 - The program starts a small web server that is only reachable from your own computer (`localhost:8765`), so no firewall question appears. If the data folder cannot be created next to the program, `%LOCALAPPDATA%\DSSDash` (Windows) or `~/.local/share/dssdash` (Linux) is used.
 - On a machine the values come from the CAN bus (SAE J1939). The bus is **only read**; nothing is ever sent to the machine. Which message contains which value is defined in `DSSDash-Daten/signals/*.yaml`. Sensors on a CAN I/O module (current, voltage, resistance, Pt100/Pt1000, switch, pulse) can be added in the editor.
